@@ -1,0 +1,30 @@
+{
+  "name": "champ-de-reserve",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "node scripts/verifier-config.mjs && wrangler deploy",
+    "demo": "node --disable-warning=ExperimentalWarning scripts/serveur-local.mjs --demo",
+    "test": "node --disable-warning=ExperimentalWarning scripts/test-fondation.mjs && node --disable-warning=ExperimentalWarning scripts/test-moteur.mjs && node --disable-warning=ExperimentalWarning scripts/test-consolidation.mjs && node --disable-warning=ExperimentalWarning scripts/test-phase6.mjs && node --disable-warning=ExperimentalWarning scripts/test-concurrence-fichier.mjs && node --disable-warning=ExperimentalWarning scripts/test-phase61.mjs && node --disable-warning=ExperimentalWarning scripts/test-limites-concurrence.mjs && node --disable-warning=ExperimentalWarning scripts/test-comptes.mjs && node --disable-warning=ExperimentalWarning scripts/test-securite.mjs && node --disable-warning=ExperimentalWarning scripts/test-geo.mjs && node --disable-warning=ExperimentalWarning scripts/test-metadonnees.mjs && node --disable-warning=ExperimentalWarning scripts/test-migrations.mjs && node --disable-warning=ExperimentalWarning scripts/test-statique.mjs && node --disable-warning=ExperimentalWarning scripts/test-config.mjs && node --disable-warning=ExperimentalWarning scripts/test-garde-reel.mjs && node --disable-warning=ExperimentalWarning scripts/test-fournisseurs.mjs && node --disable-warning=ExperimentalWarning scripts/test-courriels-avis.mjs",
+    "test:interface": "node --disable-warning=ExperimentalWarning scripts/test-interface.mjs",
+    "verifier-config": "node scripts/verifier-config.mjs",
+    "migrer": "wrangler d1 migrations apply champ-de-reserve-db --remote",
+    "test:reel": "node --disable-warning=ExperimentalWarning scripts/test-reel.mjs",
+    "test:interface61": "node --disable-warning=ExperimentalWarning scripts/test-interface-phase61.mjs",
+    "deploy:preprod": "node scripts/verifier-config.mjs --env preproduction && wrangler deploy --env preproduction",
+    "migrer:preprod": "wrangler d1 migrations apply champ-de-reserve-db-preprod --remote --env preproduction",
+    "migrations:requetes": "node scripts/migrations.mjs requetes",
+    "verifier:production": "node --disable-warning=ExperimentalWarning scripts/test-reel.mjs --lecture-seule",
+    "test:complet": "npm test && npm run test:interface && npm run test:interface61 && npm run test:interface-comptes && npm run test:interface-carte && npm run test:interface-fournisseurs-avis",
+    "test:interface-carte": "node --disable-warning=ExperimentalWarning scripts/test-interface-carte.mjs",
+    "test:interface-comptes": "node --disable-warning=ExperimentalWarning scripts/test-interface-comptes.mjs",
+    "test:interface-fournisseurs-avis": "node --disable-warning=ExperimentalWarning scripts/test-interface-fournisseurs-avis.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

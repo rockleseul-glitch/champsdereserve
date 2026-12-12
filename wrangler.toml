@@ -1,0 +1,81 @@
+name = "champ-de-reserve"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Journaux et erreurs du Worker consultables dans le tableau de bord Cloudflare (Workers > champ-de-reserve > Observability).
+[observability]
+enabled = true
+
+# Interfaces statiques servies depuis public/ ; le Worker ne s'exécute que pour /api/*.
+# Le tableau de motifs pour run_worker_first exige Wrangler 4.20.0 ou plus récent.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# À REMPLACER par l'identifiant réel affiché par « wrangler d1 create champ-de-reserve-db ».
+# `npm run deploy` refuse de déployer tant que cette valeur n'est pas un vrai identifiant.
+[[d1_databases]]
+binding = "DB"
+database_name = "champ-de-reserve-db"
+database_id = "A_REMPLACER_APRES_wrangler_d1_create"
+migrations_dir = "migrations"
+
+# Photos des annonces. Le bucket doit exister : « wrangler r2 bucket create champ-de-reserve-photos ».
+# Aucune clé R2 n'est utilisée : le Worker accède au bucket par ce binding, rien n'est exposé au navigateur.
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "champ-de-reserve-photos"
+
+# Tâche planifiée : file de notifications externes, suppression des images inutiles, purge des sessions et compteurs expirés.
+[triggers]
+crons = ["*/15 * * * *"]
+
+# Environnement déclaré (phase 6.1) : lu par /api/sante. Les scripts d'essai (npm run test:reel) REFUSENT d'écrire des données
+# sur un déploiement dont l'environnement n'est pas « preproduction » ou « test ». Ne jamais changer cette valeur pour contourner le refus.
+[vars]
+ENVIRONNEMENT = "production"
+
+# Secret à définir (jamais dans ce fichier) : wrangler secret put IP_SALT   (chaîne aléatoire de 32 caractères ou plus)
+
+# E-MAILS (migration 0009, voir docs/18-EMAILS.md). Tant que les TROIS éléments ci-dessous ne sont pas renseignés, AUCUN e-mail ne part :
+# l'application le dit (réglages > état des e-mails) et n'affiche jamais « envoyé » à tort. Rien n'est inventé ici : décommentez et remplacez par vos vraies valeurs.
+#   APP_URL = "https://votre-domaine"                                      # adresse publique du site, https, sans « / » final (sert aux liens des e-mails)
+#   EMAIL_EXPEDITEUR = "Champ de Réserve <notifications@votre-domaine>"    # adresse d'un domaine VÉRIFIÉ chez Resend
+#   EMAIL_REPONDRE_A = "contact@votre-domaine"                             # facultatif
+# et le secret (jamais dans ce fichier) :  wrangler secret put RESEND_API_KEY
+
+# ---------------------------------------------------------------------------------------------------------------------------
+# PRÉPRODUCTION : Worker, base D1 et bucket R2 SÉPARÉS de la production, pour les essais complets (npm run test:reel).
+# Wrangler n'hérite pas les liaisons (D1, R2) ni les variables d'un environnement à l'autre : tout est répété ici.
+# Déploiement : npm run deploy:preprod   (le Worker s'appelle champ-de-reserve-preproduction)
+# Création des ressources : wrangler d1 create champ-de-reserve-db-preprod · wrangler r2 bucket create champ-de-reserve-photos-preprod
+# Secret : wrangler secret put IP_SALT --env preproduction
+# E-mails de préproduction : mêmes variables (APP_URL, EMAIL_EXPEDITEUR) à déclarer dans [env.preproduction.vars], et « wrangler secret put RESEND_API_KEY --env preproduction ».
+# ---------------------------------------------------------------------------------------------------------------------------
+[env.preproduction]
+name = "champ-de-reserve-preproduction"
+
+[env.preproduction.vars]
+ENVIRONNEMENT = "preproduction"
+
+[env.preproduction.observability]
+enabled = true
+
+[env.preproduction.assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[env.preproduction.d1_databases]]
+binding = "DB"
+database_name = "champ-de-reserve-db-preprod"
+database_id = "A_REMPLACER_APRES_wrangler_d1_create_preprod"
+migrations_dir = "migrations"
+
+[[env.preproduction.r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "champ-de-reserve-photos-preprod"
+
+[env.preproduction.triggers]
+crons = ["*/15 * * * *"]
