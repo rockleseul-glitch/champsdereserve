@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Connexion – Champ de Réserve</title><meta name="theme-color" content="#147A37"><link rel="icon" type="image/webp" href="/img/logo-fleurichamps-192.webp"><link rel="stylesheet" href="/css/theme.css"><script src="/js/theme-init.js"></script></head><body>
+<header class="entete"><img src="/img/logo-fleurichamps-192.webp" width="44" height="44" alt="Logo Fleurichamps SARL"><div><b>Champ de Réserve</b><small>par Fleurichamps SARL</small></div><span class="vide"></span><div class="outils" id="outils"></div></header>
+<main class="conteneur">
+<div class="carte" id="c-connexion"><h1>Connexion</h1>
+<form id="f" novalidate><label for="i">E-mail ou téléphone</label><input id="i" autocomplete="username" required>
+<label for="m">Mot de passe</label><input id="m" type="password" autocomplete="current-password" required>
+<div id="msg" class="message" role="alert"></div><button class="btn plein" id="b" type="submit">Se connecter</button></form>
+<p class="sm ctr mt"><a class="ul" href="#oubli" id="vers-oubli">Mot de passe oublié ?</a></p>
+<p class="sm ctr mt">Pas encore de compte partenaire ? <a class="ul" href="#inscription" id="vers-inscription">Créer un compte</a></p></div>
+<div class="carte" id="c-inscription" hidden><h1>Créer un compte partenaire</h1>
+<form id="g" novalidate><label for="gn">Nom et prénom</label><input id="gn" autocomplete="name" required>
+<label for="gi">E-mail ou téléphone (identifiant de connexion)</label><input id="gi" autocomplete="username" required>
+<label for="gm">Mot de passe (10 caractères minimum)</label><input id="gm" type="password" autocomplete="new-password" minlength="10" required>
+<label for="gs">Ferme ou structure (facultatif)</label><input id="gs"><label for="gp">Promoteur ou responsable (facultatif)</label><input id="gp">
+<label for="ge">Adresse e-mail pour les notifications (facultatif)</label><input id="ge" type="email" autocomplete="email" maxlength="254"><label for="gt">Téléphone (facultatif)</label><input id="gt" type="tel" autocomplete="tel" placeholder="07 07 07 07 07"><label for="gl">Localité (facultatif)</label><input id="gl">
+<div id="gmsg" class="message" role="alert"></div><button class="btn plein" id="gb" type="submit">Créer mon compte</button></form>
+<p class="sm ctr mt"><a class="ul" href="#connexion" id="vers-connexion">Retour à la connexion</a></p></div>
+<div class="carte" id="c-oubli" hidden><h1>Mot de passe oublié</h1>
+<form id="h" novalidate><label for="hi">E-mail ou téléphone (identifiant de connexion)</label><input id="hi" autocomplete="username" required>
+<p class="sm mu">Aucun mot de passe n'est envoyé : vous recevrez un lien personnel pour en choisir un nouveau (par e-mail si ce service est actif, sinon par la personne qui administre votre compte).</p>
+<div id="hmsg" class="message" role="status"></div><button class="btn plein" id="hb" type="submit">Envoyer la demande</button></form>
+<p class="sm ctr mt"><a class="ul" href="#connexion">Retour à la connexion</a></p></div>
+<p class="sm ctr"><a class="btn ln" href="/">← Retour au site</a></p>
+</main>
+<script type="module" src="/js/connexion.js"></script></body></html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Activer mon compte – Champ de Réserve</title><meta name="theme-color" content="#147A37"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><link rel="icon" type="image/webp" href="/img/logo-fleurichamps-192.webp"><link rel="stylesheet" href="/css/theme.css"><script src="/js/theme-init.js"></script></head><body>
+<header class="entete"><img src="/img/logo-fleurichamps-192.webp" width="44" height="44" alt="Logo Fleurichamps SARL"><div><b>Champ de Réserve</b><small>par Fleurichamps SARL</small></div><span class="vide"></span><div class="outils" id="outils"></div></header>
+<main class="conteneur">
+<div class="carte" id="c-verif"><h1>Activation de votre compte</h1><p class="chargement" role="status">Vérification du lien…</p></div>
+<div class="carte" id="c-invalide" hidden><h1>Lien non valable</h1><p id="invalide-msg" role="alert"></p><p class="sm mu">Ce lien est personnel, valable une seule fois et pour une durée limitée. Contactez la personne qui vous l'a envoyé pour en recevoir un nouveau.</p><a class="btn ln" href="/connexion.html">Aller à la connexion</a></div>
+<div class="carte" id="c-activation" hidden><h1>Activation de votre compte</h1>
+<p>Bonjour <b id="a-nom"></b>. Vous êtes invité(e) comme <b id="a-role"></b> sur Champ de Réserve.</p>
+<p class="sm mu">Identifiant de connexion : <b id="a-id"></b>. Choisissez votre mot de passe : vous seul(e) le connaîtrez.</p>
+<form id="f" novalidate><label for="m1">Mot de passe (10 caractères minimum)</label><input id="m1" type="password" autocomplete="new-password" minlength="10" required>
+<label for="m2">Confirmez le mot de passe</label><input id="m2" type="password" autocomplete="new-password" minlength="10" required>
+<div id="msg" class="message" role="alert"></div><button class="btn plein" id="b" type="submit">Activer mon compte</button></form></div>
+<div class="carte" id="c-ok" hidden><h1>Compte activé</h1><p class="message ok" role="status">Votre compte est activé. Vous pouvez maintenant vous connecter avec votre identifiant et votre mot de passe.</p><a class="btn plein" href="/connexion.html">Me connecter</a></div>
+<p class="sm ctr"><a class="btn ln" href="/">← Retour au site</a></p>
+</main>
+<script type="module" src="/js/activation.js"></script></body></html>

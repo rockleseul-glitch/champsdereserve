@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Votre avis – Champ de Réserve</title><meta name="theme-color" content="#147A37"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><link rel="icon" type="image/webp" href="/img/logo-fleurichamps-192.webp"><link rel="stylesheet" href="/css/theme.css"
+><script src="/js/theme-init.js"></script></head><body>
+<header class="entete"><img src="/img/logo-fleurichamps-192.webp" width="44" height="44" alt="Logo Fleurichamps SARL"><div><b>Champ de Réserve</b><small>par Fleurichamps SARL</small></div><span class="vide"></span><div class="outils" id="outils"></div></header>
+<main class="conteneur">
+<div class="carte" id="c-verif"><h1>Votre avis sur votre commande</h1><p class="chargement" role="status">Chargement…</p></div>
+<div class="carte" id="c-code" hidden><h1>Votre avis sur votre commande</h1>
+<p>Pour donner votre avis, indiquez la <b>référence</b> et le <b>code de suivi</b> remis à la fin de votre demande. Ils prouvent que la commande est bien la vôtre.</p>
+<form id="f-code" novalidate><label for="ref">Référence</label><input id="ref" placeholder="R-ABC123" autocapitalize="characters" maxlength="12" required>
+<label for="code">Code de suivi</label><input id="code" placeholder="ABCD-EFGH" autocapitalize="characters" maxlength="20" required>
+<div id="msg-code" class="message" role="alert"></div><button class="btn plein" id="b-code" type="submit">Continuer</button></form>
+<p class="sm mu">Vous avez un compte ? <a class="ul" href="/connexion.html">Connectez-vous</a>, puis ouvrez la commande depuis votre espace.</p></div>
+<div class="carte" id="c-avis" hidden><h1>Votre avis sur votre commande</h1><p id="resume" class="m0"></p>
+<p class="sm mu">Un seul avis par commande ; il ne pourra plus être modifié après l'envoi. Seule la satisfaction générale est obligatoire.</p>
+<form id="f-avis" novalidate><div id="champs"></div><div id="msg-avis" class="message" role="alert"></div><button class="btn plein" id="b-avis" type="submit">Envoyer mon avis</button></form></div>
+<div class="carte" id="c-fin" hidden><h1>Merci !</h1><p id="fin-msg" class="message ok" role="status"></p></div>
+<p class="sm ctr"><a class="btn ln" href="/">← Retour au site</a></p>
+</main>
+<script type="module" src="/js/avis.js"></script></body></html>
