@@ -7,7 +7,7 @@ Cloudflare Worker + D1 (SQLite) + interfaces statiques (`public/`). Cette versio
 ## Mise en route (production Cloudflare) — détail dans `docs/05` à `docs/09`
 1. `npx wrangler d1 create champ-de-reserve-db` → coller l'identifiant dans `wrangler.toml` ; `npx wrangler r2 bucket create champ-de-reserve-photos` ; `npx wrangler secret put IP_SALT`. Wrangler ≥ 4.20.0.
 2. `npx wrangler d1 migrations apply champ-de-reserve-db --remote` (0001 → 0005, suivies dans `d1_migrations`). Base déjà existante : voir `docs/06-MIGRATION-D1.md` (sauvegarde d'abord).
-3. Premier superviseur (voir aussi docs/16 ; interactif : `node scripts/creer-superviseur.mjs --sortie init.sql`) : `MDP='...' node scripts/creer-superviseur.mjs "Nom" "identifiant"`, exécuter le SQL affiché avec `wrangler d1 execute … --remote --command`.
+3. Premier superviseur : définir le secret Cloudflare `INITIALISATION_SUPERVISEUR` (32 caractères minimum), puis ouvrir `/initialisation-superviseur.html` sur le site. Après création, retirer le secret. La méthode CLI `scripts/creer-superviseur.mjs` reste disponible en secours (voir docs/16).
 4. `npm run deploy` (refuse les valeurs fictives), puis `BASE_URL=… SUP_ID=… SUP_MDP=… npm run test:reel`.
 5. Espace superviseur → « Réglages » : numéro officiel, conditions de retrait, délai de traitement, limite de réservations par IP. Rien n'est affiché au public tant que ce n'est pas renseigné.
 
