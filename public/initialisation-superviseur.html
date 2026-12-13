@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Initialiser l’administration – Champ de Réserve</title><meta name="theme-color" content="#147A37"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><link rel="icon" type="image/webp" href="/img/logo-fleurichamps-192.webp"><link rel="stylesheet" href="/css/theme.css"><script src="/js/theme-init.js"></script></head><body>
+<header class="entete"><img src="/img/logo-fleurichamps-192.webp" width="44" height="44" alt="Logo Fleurichamps SARL"><div><b>Champ de Réserve</b><small>par Fleurichamps SARL</small></div><span class="vide"></span><div class="outils" id="outils"></div></header>
+<main class="conteneur"><div class="carte"><h1>Initialiser le premier superviseur</h1>
+<p class="sm mu">Cette procédure est réservée à la personne autorisée par Fleurichamps. Elle ne peut être utilisée qu'une seule fois. Le code d'initialisation doit vous être communiqué séparément par l'administrateur technique.</p>
+<div id="etat" class="message" role="status">Vérification de la disponibilité…</div>
+<form id="f" novalidate hidden>
+<label for="n">Nom et prénom</label><input id="n" autocomplete="name" required maxlength="100">
+<label for="i">E-mail ou téléphone (identifiant de connexion)</label><input id="i" autocomplete="username" required maxlength="120">
+<label for="e">Adresse e-mail (facultatif)</label><input id="e" type="email" autocomplete="email" maxlength="254">
+<label for="t">Téléphone (facultatif)</label><input id="t" type="tel" autocomplete="tel">
+<label for="m">Mot de passe (10 caractères minimum)</label><input id="m" type="password" autocomplete="new-password" minlength="10" required>
+<label for="m2">Confirmer le mot de passe</label><input id="m2" type="password" autocomplete="new-password" minlength="10" required>
+<label for="k">Code d'initialisation</label><input id="k" type="password" autocomplete="off" required>
+<div id="msg" class="message" role="alert"></div><button class="btn plein" id="b" type="submit">Créer le superviseur principal</button></form>
+<p class="sm ctr mt"><a class="ul" href="/connexion.html">Retour à la connexion</a></p></div></main>
+<script type="module" src="/js/initialisation-superviseur.js"></script></body></html>

@@ -7,7 +7,9 @@
 <label for="m">Mot de passe</label><input id="m" type="password" autocomplete="current-password" required>
 <div id="msg" class="message" role="alert"></div><button class="btn plein" id="b" type="submit">Se connecter</button></form>
 <p class="sm ctr mt"><a class="ul" href="#oubli" id="vers-oubli">Mot de passe oublié ?</a></p>
-<p class="sm ctr mt">Pas encore de compte partenaire ? <a class="ul" href="#inscription" id="vers-inscription">Créer un compte</a></p></div>
+<p class="sm ctr mt" id="inscription-fermee" hidden>L’inscription des partenaires sera ouverte après l’initialisation de l’administration.</p>
+<p class="sm ctr mt" id="l-init" hidden><a class="ul" href="/initialisation-superviseur.html">Initialiser la première administration</a></p>
+<p class="sm ctr mt" id="p-inscription">Pas encore de compte partenaire ? <a class="ul" href="#inscription" id="vers-inscription">Créer un compte</a></p></div>
 <div class="carte" id="c-inscription" hidden><h1>Créer un compte partenaire</h1>
 <form id="g" novalidate><label for="gn">Nom et prénom</label><input id="gn" autocomplete="name" required>
 <label for="gi">E-mail ou téléphone (identifiant de connexion)</label><input id="gi" autocomplete="username" required>
