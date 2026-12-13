@@ -4,6 +4,11 @@ import { appliquer, choisir, accorderAvecCompte, selecteurHtml, suivreSysteme } 
 const $ = (s) => document.querySelector(s);
 $('#outils').innerHTML = selecteurHtml(); appliquer(); suivreSysteme();
 $('#theme-sel').addEventListener('change', (e) => choisir(e.target.value));
+// Le lien de première initialisation n'apparaît que tant qu'aucun superviseur n'existe et que le secret serveur est configuré.
+api('/api/auth/initialisation-superviseur').then((d) => {
+  if (d.disponible) $('#l-init').hidden = false;
+  if (!d.adminInitialisee) { $('#p-inscription').hidden = true; $('#inscription-fermee').hidden = false; }
+}).catch(() => {});
 const ESPACE = { partenaire: '/#partenaire', technicien: '/#technicien', superviseur: '/#superviseur', fournisseur: '/#fournisseur' };
 function vue() { const ins = location.hash === '#inscription', ou = location.hash === '#oubli'; $('#c-connexion').hidden = ins || ou; $('#c-inscription').hidden = !ins; $('#c-oubli').hidden = !ou; }
 addEventListener('hashchange', vue); vue();
