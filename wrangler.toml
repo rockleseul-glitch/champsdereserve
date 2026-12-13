@@ -18,7 +18,7 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "champ-de-reserve-db"
-database_id = "A_REMPLACER_APRES_wrangler_d1_create"
+database_id = "e49aa370-d879-4054-8cd0-5cf3a7ec2683"
 migrations_dir = "migrations"
 
 # Photos des annonces. Le bucket doit exister : « wrangler r2 bucket create champ-de-reserve-photos ».
