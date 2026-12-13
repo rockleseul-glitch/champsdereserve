@@ -75,6 +75,8 @@ route('POST', '/api/suivi', null, async ({ db, body, ip }) => json(await M.suivr
 
 // ---------- Authentification ----------
 route('POST', '/api/auth/inscription', null, async ({ db, body: b, ip }) => {
+  const administration = await db.prepare("SELECT 1 AS ok FROM utilisateurs WHERE role_id = (SELECT id FROM roles WHERE code = 'superviseur') LIMIT 1").first();
+  if (!administration) throw new ErreurMetier("L'administration de Champ de Réserve n'est pas encore initialisée. Le premier compte doit être créé depuis la page d'initialisation du superviseur.", 403);
   if (ip) await L.reserver(db, 'inscription-ip', ip, 10, 60, 'Trop d\'inscriptions depuis votre connexion. Réessayez plus tard.');
   const identifiant = txt(b.identifiant, 120);
   if (txt(b.nom, 100).length < 2 || identifiant.length < 5 || String(b.motDePasse || '').length < 10)
@@ -94,6 +96,53 @@ route('POST', '/api/auth/inscription', null, async ({ db, body: b, ip }) => {
     return json({ ok: true }, 201);
   } catch (e) { if (contrainte(e)) throw new ErreurMetier('Cet identifiant est déjà utilisé.', 409); throw e; }
 });
+// Initialisation du premier superviseur principal depuis le site.
+// Le secret INITIALISATION_SUPERVISEUR doit être défini dans les Secrets du Worker Cloudflare (jamais dans GitHub).
+// Le compte est créé actif et principal en une seule instruction conditionnelle ; l'index unique D1 protège aussi contre deux demandes simultanées.
+route('GET', '/api/auth/initialisation-superviseur', null, async ({ db, env }) => {
+  const n = await db.prepare("SELECT COUNT(*) AS n FROM utilisateurs WHERE role_id = (SELECT id FROM roles WHERE code = 'superviseur')").first();
+  const configure = !!env.INITIALISATION_SUPERVISEUR && String(env.INITIALISATION_SUPERVISEUR).length >= 32;
+  return json({ disponible: n.n === 0 && configure, configure, adminInitialisee: n.n > 0 });
+});
+route('POST', '/api/auth/initialisation-superviseur', null, async ({ db, env, body: b, ip }) => {
+  const cle = txt(b.identifiant, 120);
+  if (ip) await L.reserver(db, 'initialisation-superviseur-ip', ip, 5, 15, 'Trop de tentatives. Réessayez dans 15 minutes.');
+  else await L.reserverTentative(db, 'initialisation-superviseur:' + cle, 5, 'Trop de tentatives. Réessayez dans 15 minutes.');
+  const secretAttendu = String(env.INITIALISATION_SUPERVISEUR || '');
+  const secretFourni = String(b.cleInitialisation || '');
+  const egalSecret = (a, c) => {
+    let d = a.length ^ c.length;
+    for (let i = 0; i < Math.max(a.length, c.length); i++) d |= (a.charCodeAt(i) || 0) ^ (c.charCodeAt(i) || 0);
+    return d === 0;
+  };
+  if (secretAttendu.length < 32 || !egalSecret(secretAttendu, secretFourni)) throw new ErreurMetier('Code d’initialisation incorrect ou procédure non configurée.', 403);
+  const nom = txt(b.nom, 100), identifiant = cle, mdp = String(b.motDePasse || '');
+  const email = txt(b.email, 254).toLowerCase(), tel = String(b.telephone || '').trim() ? telephone(b.telephone) : '';
+  if (nom.length < 2 || identifiant.length < 5 || /\s/.test(identifiant)) throw new ErreurMetier('Nom et identifiant valide (5 caractères minimum, sans espace) requis.');
+  if (mdp.length < 10 || mdp.length > 200 || mdp.toLowerCase() === identifiant.toLowerCase()) throw new ErreurMetier('Choisissez un mot de passe de 10 à 200 caractères, différent de votre identifiant.');
+  if (email && !Courriel.adresseValide(email)) throw new ErreurMetier('Adresse e-mail invalide.');
+  if (String(b.telephone || '').trim() && !tel) throw new ErreurMetier('Numéro de téléphone invalide.');
+  const { hash, sel } = await hacher(mdp);
+  try {
+    const r = await db.batch([
+      db.prepare(`INSERT INTO utilisateurs(identifiant,email,telephone,nom,role_id,mdp_hash,mdp_sel,actif,en_attente,principal,active_le)
+        SELECT ?,?,?,?,?,?,?,1,0,1,datetime('now')
+        WHERE NOT EXISTS (SELECT 1 FROM utilisateurs WHERE role_id = (SELECT id FROM roles WHERE code = 'superviseur'))`)
+        .bind(identifiant, email || (Courriel.adresseValide(identifiant.toLowerCase()) ? identifiant.toLowerCase() : null), tel || null, nom,
+          (await db.prepare("SELECT id FROM roles WHERE code = 'superviseur'").first())?.id, hash, sel),
+      db.prepare("INSERT INTO journal(acteur_id,action,objet,detail) SELECT id,'initialisation_superviseur','utilisateur:' || id,'premier superviseur principal initialisé depuis le site' FROM utilisateurs WHERE identifiant = ? AND principal = 1").bind(identifiant),
+    ]);
+    if (r[0].meta.changes !== 1) throw new ErreurMetier('Un superviseur existe déjà. La première initialisation est définitivement fermée.', 409);
+    const id = r[0].meta.last_row_id;
+    const jeton = await creerSession(db, id);
+    return json({ ok: true, nom, role: 'superviseur' }, 201, { 'Set-Cookie': cookieSession(jeton) });
+  } catch (e) {
+    if (e instanceof ErreurMetier) throw e;
+    if (contrainte(e)) throw new ErreurMetier('Cet identifiant est déjà utilisé ou un superviseur existe déjà.', 409);
+    throw e;
+  }
+});
+
 // Sans IP connue : 5 échecs / 15 min par identifiant (historique). Avec IP : le blocage vise l'IP fautive (5 échecs par couple IP+identifiant,
 // 20 par IP) ; un tiers ne peut plus verrouiller le compte d'autrui depuis une autre connexion. Plafond de 30 échecs / 15 min par identifiant.
 // Phase 6.1 : les créneaux sont RÉSERVÉS AVANT la vérification du mot de passe (une instruction atomique chacun) et rendus si la connexion réussit :
@@ -482,7 +531,7 @@ route('GET', '/api/superviseur/diagnostic', 'parametres.gerer', async ({ db, env
   }
   const echecs = (await db.prepare("SELECT cle AS type, COUNT(*) AS n FROM limites WHERE portee IN ('echec','erreur-500') AND cree_le > datetime('now','-1 day') GROUP BY cle").all()).results;
   const orphelins = (await db.prepare('SELECT COUNT(*) AS n FROM r2_a_purger').first()).n;
-  return json({ date: new Date().toISOString(), environnement: env.ENVIRONNEMENT || 'inconnu', schema: { manquants, ok: manquants.length === 0 }, migrations, r2, secrets: { IP_SALT: !!env.IP_SALT, RESEND_API_KEY: !!env.RESEND_API_KEY }, courriel: await Courriel.etat(db, env), ip_visible: !!req.headers.get('CF-Connecting-IP'),
+  return json({ date: new Date().toISOString(), environnement: env.ENVIRONNEMENT || 'inconnu', schema: { manquants, ok: manquants.length === 0 }, migrations, r2, secrets: { IP_SALT: !!env.IP_SALT, RESEND_API_KEY: !!env.RESEND_API_KEY, INITIALISATION_SUPERVISEUR: !!env.INITIALISATION_SUPERVISEUR }, courriel: await Courriel.etat(db, env), ip_visible: !!req.headers.get('CF-Connecting-IP'),
     notifications: await N.etatFile(db), echecs_24h: echecs, r2_a_purger: orphelins });
 });
 
