@@ -23,9 +23,9 @@ migrations_dir = "migrations"
 
 # Photos des annonces. Le bucket doit exister : « wrangler r2 bucket create champ-de-reserve-photos ».
 # Aucune clé R2 n'est utilisée : le Worker accède au bucket par ce binding, rien n'est exposé au navigateur.
-[[r2_buckets]]
-binding = "PHOTOS"
-bucket_name = "champ-de-reserve-photos"
+#[[r2_buckets]]
+#binding = "PHOTOS"
+#bucket_name = "champ-de-reserve-photos"
 
 # Tâche planifiée : file de notifications externes, suppression des images inutiles, purge des sessions et compteurs expirés.
 [triggers]
