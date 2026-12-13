@@ -19,7 +19,7 @@ Collez l'UUID dans `wrangler.toml` (`database_id`). Ne le laissez jamais fictif 
 | `[observability]` | activé | journaux/erreurs du Worker |
 
 ## 3. Secret
-`npx wrangler secret put IP_SALT` (32 caractères aléatoires ou plus). Aucune clé R2. **Pour les e-mails (facultatif)** : secret `npx wrangler secret put RESEND_API_KEY` et variables `APP_URL`, `EMAIL_EXPEDITEUR` dans `[vars]` (voir `18-EMAILS.md`) ; sans eux, l'application fonctionne et aucun e-mail ne part.
+`npx wrangler secret put IP_SALT` (32 caractères aléatoires ou plus). Pour la première initialisation web, créer aussi le secret `INITIALISATION_SUPERVISEUR` (valeur aléatoire de 32 caractères minimum) dans Workers & Pages > champ-de-reserve > Settings > Variables and Secrets. Ne jamais le mettre dans GitHub ni dans `wrangler.toml`. Ouvrir `/initialisation-superviseur.html` une seule fois ; après création du superviseur principal, supprimer ce secret dans Cloudflare. Aucune clé R2. **Pour les e-mails (facultatif)** : secret `npx wrangler secret put RESEND_API_KEY` et variables `APP_URL`, `EMAIL_EXPEDITEUR` dans `[vars]` (voir `18-EMAILS.md`) ; sans eux, l'application fonctionne et aucun e-mail ne part.
 
 ## 4. Variables
 Une seule : `ENVIRONNEMENT` (« production » en haut de `wrangler.toml`, « preproduction » dans `[env.preproduction.vars]`), lue par `/api/sante` et exigée par les scripts d'essai. Réglages métier et présentation : dans l'application (superviseur → Commerce, Réglages).
@@ -41,4 +41,4 @@ Notez l'adresse `https://champ-de-reserve.<sous-domaine>.workers.dev`. Domaine p
 Tableau de bord → Sécurité → WAF → Règles de limitation de débit : par exemple 30 requêtes/minute par IP sur `/api/*` et 10/minute sur `/api/auth/*` et `/api/suivi`. Les limites de l'application sont fines (par compte, référence, téléphone) ; la règle WAF protège avant même l'exécution du Worker.
 
 ## 8. Premier superviseur
-`MDP='…' node scripts/creer-superviseur.mjs "Nom" "identifiant"`, puis exécuter le SQL affiché : `npx wrangler d1 execute champ-de-reserve-db --remote --command "<SQL>"`. Mot de passe d'au moins 12 caractères.
+Définir d'abord le secret Cloudflare `INITIALISATION_SUPERVISEUR` (32 caractères minimum) dans Workers & Pages → `champ-de-reserve` → Settings → Variables and Secrets. Ouvrir ensuite `/initialisation-superviseur.html` sur le site et créer le premier compte. La page est verrouillée dès qu'un superviseur existe ; l'inscription partenaire reste fermée jusque-là. Après confirmation de la création, supprimer le secret dans Cloudflare. Le script `scripts/creer-superviseur.mjs` reste une méthode technique de secours.
